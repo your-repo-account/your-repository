@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Welcome.md",
+                "file": "THIS IS AN OBSIDIAN VAULT.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Welcome"
+              "title": "THIS IS AN OBSIDIAN VAULT"
             }
           }
         ]
@@ -115,7 +115,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Welcome.md",
+                "file": "THIS IS AN OBSIDIAN VAULT.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -134,7 +134,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Welcome.md",
+                "file": "THIS IS AN OBSIDIAN VAULT.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -177,7 +177,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Welcome.md",
+                "file": "THIS IS AN OBSIDIAN VAULT.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -206,7 +206,7 @@
   },
   "active": "44fa9a12a9519d8e",
   "lastOpenFiles": [
-    "THIS IS AN OBSIDIAN VAULT.md",
-    "Welcome.md"
+    "Welcome.md",
+    "THIS IS AN OBSIDIAN VAULT.md"
   ]
 }
