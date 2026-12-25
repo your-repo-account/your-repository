@@ -1,0 +1,51 @@
+U.R.???.1
+
+No software is created so log is manual and mostly unused.
+
+trail of thought imported from ???
+I have previous blueprints and conceptual marking for this project but will not release them until a safe new network is formed. 
+
+the concept to me is very vague and coming together slowly. presently I'm thinking of developing this program as follows
+
+IP address that can be sent any txt and will respond with, "U.R.[date sent].[version] "SOURCE" - Program source code. "LOG" - Development and reception log. POST: content."
+
+The dangerous and tricky part would be preventing viral spreading. If a virus goes into LOG(where all the received messages dwell) anyone who views log could get the virus. To prevent this the program will have receiver that deactivates any viruses.
+
+the internet can be reorganized MAJORLY and to do so we'll start with coming up with a plan, using a machine(this machine), and logging all changes.  The machine is intened to utilized maximal openness and anynominity to create a think tank for expanding itself. Anyone can join is important.
+
+basic structure
+- open source and anyone can easily set up their own reciprocal(server)
+- server
+	- recived ANY addresses message and filters out any SPAM, ILLEGAL CONTENT, VIRUSES
+	- posts a message/page to ANY address that requests it
+	- these receprocals then would be profiles for individuals
+
+
+
+________________________________
+scalablity: if a receprical was receiving millions of messages could it single out ones from different addresses(if it was being ddos/spam attacked) or could an ai detect wheather messages were spam by their content/frequency of being sent. and then someone could choose to run their receprical thorugh their own cloud service to support any recepricals that receive necceary high traffic.
+
+content filtering? couldn't ai filter this content without human moderation? isn't there tools for quarantining text to make sure it has no malicious material in it?
+
+preventing malicious activity: addresses can be added to trusted repositories to form specific servers(no registration no captcha but trust build on conversation) these servers create their on private environments to host more complex files than just txt. 
+
+how could it be hacked? if one things was hacked it would only take out one receprical and leave the others good.
+
+seemly connection happenes with an ecosystem of deermined protocols most likely related to specific private servers.(a private server would be one or more recicpricals that run a server so the allowed addresses can run a webpage/more complex programs)
+
+moderation? ai and algorithems. based on individual receprical or protocol/server
+
+couldn't it use Tor? or some P2P thing? 
+_____________________________________
+
+
+
+todo(PHASE1)
+- bullet proof set up: from device to receoption and transmittion tutorial and map of how to set up machine. (includes temp handles and partially temp idenities)
+- outreach: address is spread across the global internet: 4chan, x, reddit
+- network. Other machines existing means a network can form. other machines can choose to be less transparent or alter themselves in any possible way. 
+- receiver chat viewport: two machines have blueprints for collaborating to form a chat interface and work together to do so.(it's important that this is anonymous as possible)
+- utilization maps - how to best organize and use the internet and devices we have
+- innovative concept maps - how we could possibly organize and use internet and devices
+- group movements: organize ourselves from larges reso(usa/Japan/south korea) to the most specific reso(town name/address)
+- gradually shift to mutual contract networks and safely expose idenities

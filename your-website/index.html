@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Status | lancasterpa.events</title>
+  <meta name="description" content="A community calendar, map, and host directory for Lancaster, PA. Built by neighbors, no ads.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/config.js"></script>
+  <script src="js/nav.js" defer></script>
+  <script src="js/tabs.js" defer></script>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <h1>Events, places, and hosts in Lancaster, PA</h1>
+    <p class="lede">A community calendar and map, built by neighbors. No ads.</p>
+
+    <div class="choice" role="tablist" aria-label="Where are you?">
+      <button role="tab" id="tab-in" aria-controls="panel-in" aria-selected="true">I'm in Lancaster PA!</button>
+      <button role="tab" id="tab-out" aria-controls="panel-out" aria-selected="false" tabindex="-1">Not in Lancaster PA!</button>
+    </div>
+
+    <!-- ===== I'm in Lancaster ===== -->
+    <section id="panel-in" class="panel" role="tabpanel" aria-labelledby="tab-in">
+      <div class="quick">
+        <a href="events.html">Browse events<small>See what's coming up</small></a>
+        <a href="places.html">Explore the map<small>Find places around the county</small></a>
+        <a href="hosts.html">Meet the hosts<small>Groups and people running things</small></a>
+      </div>
+
+      <h2>What this site is</h2>
+      <p>lancasterpa.events collects events, places, and hosts in one calendar and map. Anyone can browse. People with an account can add listings, and every listing links back to where the details came from.</p>
+
+      <h2>Stay safe</h2>
+      <p>Check an event's sources, meet in public, and keep your personal details to yourself until you trust the people involved. Read the <a href="safety.html">safety tips</a> before you go to anything new.</p>
+
+      <h2>Join the server</h2>
+      <p>Accounts are made by hand. Join the Discord server, ask for an account, and you'll get a user ID and password. With an account you can add events, places, and hosts.</p>
+      <p><a class="btn" data-discord href="#">Join the Discord server</a></p>
+
+      <h2>More places to find events in Lancaster</h2>
+      <!-- TODO: add neighborhood newsletters and anything else you trust. One <li> each. -->
+      <ul class="source-list">
+        <li><a href="https://www.meetup.com/">Meetup</a><small>Groups and recurring meetups</small></li>
+        <li><a href="https://www.discoverlancaster.com/">Discover Lancaster</a><small>Visitor and tourism listings</small></li>
+        <li><a href="https://lancasteronline.com/">LancasterOnline</a><small>Local news and event listings</small></li>
+        <li><a href="https://www.cityoflancasterpa.gov/">City of Lancaster</a><small>City government events and notices</small></li>
+      </ul>
+    </section>
+
+    <!-- ===== Not in Lancaster ===== -->
+    <section id="panel-out" class="panel" role="tabpanel" aria-labelledby="tab-out" hidden>
+      <h2>Why this exists</h2>
+      <!-- TODO: rewrite this in your own words. -->
+      <p>Local events are scattered across newsletters, flyers, group chats, and social feeds. This site puts them in one place, run by neighbors, with no ads and no algorithm deciding what you see.</p>
+
+      <h2>How it's designed</h2>
+      <p>Listings show their sources. Fields left blank stay hidden. Every edit is logged, and all the site's data lives in a public repository so anyone can check it or keep a copy.</p>
+
+      <h2>Host your own</h2>
+      <p>Want this for your town? It runs on free services.</p>
+      <ol class="steps">
+        <li>Copy the <a data-repo href="#">source repository</a> to your own GitHub account.</li>
+        <li>Create a free project at supabase.com.</li>
+        <li>Run <code>database/01_schema.sql</code> in the Supabase SQL Editor.</li>
+        <li>Put your project URL and publishable key in <code>js/config.js</code>.</li>
+        <li>Turn on GitHub Pages for the repository, and add your own domain if you have one.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>
