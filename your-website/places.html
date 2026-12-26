@@ -6,8 +6,18 @@
   <title>Places | lancasterpa.events</title>
   <meta name="description" content="Map of places in and around Lancaster County, PA.">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/nav.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/search.js" defer></script>
+  <script src="js/places.js" defer></script>
 </head>
 <body>
   <header id="site-header"></header>
@@ -15,7 +25,17 @@
   <main id="main">
     <h1>Places</h1>
     <p class="lede">A map of places in and around Lancaster County.</p>
-    <div class="empty">The map is being built. Check back soon.</div>
+    <p data-auth-only hidden><a class="btn" href="add-place.html">Add a place</a></p>
+    <div class="search-row">
+      <label class="sr-only" for="place-search">Search places</label>
+      <input id="place-search" type="search" placeholder="Search or tag:noisy">
+    </div>
+    <div id="place-empty" class="empty" hidden></div>
+    <div id="map" class="map map-page" role="application" aria-label="Map of places"></div>
+    <dialog id="place-dialog" class="detail-dialog">
+      <div id="place-detail"></div>
+      <form method="dialog"><button class="btn quiet">Close</button></form>
+    </dialog>
   </main>
 
   <footer id="site-footer"></footer>

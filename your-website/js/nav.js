@@ -8,8 +8,8 @@
   if (!file) file = "index.html";
   else if (!file.includes(".")) file += ".html";
 
-  const link = (href, label, cls) => {
-    const current = file === href ? ' aria-current="page"' : "";
+  const link = (href, label, cls, currentPage = file === href) => {
+    const current = currentPage ? ' aria-current="page"' : "";
     return `<a href="${href}"${cls ? ` class="${cls}"` : ""}${current}>${label}</a>`;
   };
 
@@ -19,7 +19,18 @@
       <a class="skip" href="#main">Skip to content</a>
       <div class="bar">
         <a class="brand" href="index.html">lancasterpa<span>.events</span></a>
-        <a class="login" href="login.html">Log in</a>
+        <form class="header-search" action="search.html" method="get" role="search">
+          <label class="sr-only" for="header-query">Search events, hosts, and places</label>
+          <input id="header-query" name="q" type="search" placeholder="Search events, hosts, and places">
+          <button class="header-search-toggle" type="button" aria-label="Open search" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+          </button>
+        </form>
+        <div class="header-actions">
+          <a class="login" href="login.html">Log in</a>
+          <a class="btn small header-create" data-auth-only hidden href="create.html">Create Post</a>
+          <span id="header-auth-status" class="header-auth-status" role="status" aria-live="polite"></span>
+        </div>
       </div>
       <nav class="nav" aria-label="Main">
         <div class="nav-inner">
@@ -27,12 +38,28 @@
           <div class="nav-main">
             ${link("events.html", "Events")}
             ${link("places.html", "Places")}
-            ${link("hosts.html", "Hosts")}
+            ${link("search.html?types=hosts", "Hosts", "", file === "search.html" && new URLSearchParams(location.search).get("types") === "hosts")}
           </div>
           ${link("safety.html", "Safety", "nav-last")}
         </div>
       </nav>`;
   }
+
+  const searchForm = document.querySelector(".header-search");
+  const searchToggle = document.querySelector(".header-search-toggle");
+  const searchInput = document.getElementById("header-query");
+  searchToggle?.addEventListener("click", () => {
+    const open = searchForm.classList.toggle("is-open");
+    searchToggle.setAttribute("aria-expanded", String(open));
+    if (open) searchInput.focus();
+  });
+  searchInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && searchForm.classList.contains("is-open")) {
+      searchForm.classList.remove("is-open");
+      searchToggle.setAttribute("aria-expanded", "false");
+      searchToggle.focus();
+    }
+  });
 
   const footer = document.getElementById("site-footer");
   if (footer) {

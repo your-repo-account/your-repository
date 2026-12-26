@@ -6,8 +6,17 @@
   <title>Events | lancasterpa.events</title>
   <meta name="description" content="Calendar of events in Lancaster, PA.">
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/rrule@2.8.1/dist/es5/rrule.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.20/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/rrule@6.1.20/index.global.min.js"></script>
   <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/nav.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/search.js" defer></script>
+  <script src="js/events.js" defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
   <header id="site-header"></header>
@@ -15,7 +24,20 @@
   <main id="main">
     <h1>Events</h1>
     <p class="lede">A calendar of what's happening in Lancaster.</p>
-    <div class="empty">The calendar is being built. Check back soon.</div>
+    <p data-auth-only hidden><a class="btn" href="add-event.html">Add an event</a></p>
+    <div class="search-row">
+      <label class="sr-only" for="event-search">Search events</label>
+      <input id="event-search" type="search" placeholder="Search or tag:jazz">
+    </div>
+    <div id="cal" class="calendar"></div>
+    <section id="waiting-section" class="waiting-section">
+      <h2>Waiting for interest (no date yet)</h2>
+      <div id="waiting-list"></div>
+    </section>
+    <dialog id="event-dialog" class="detail-dialog">
+      <div id="event-detail"></div>
+      <form method="dialog"><button class="btn quiet">Close</button></form>
+    </dialog>
   </main>
 
   <footer id="site-footer"></footer>

@@ -7,7 +7,9 @@
   <meta name="description" content="A community calendar, map, and host directory for Lancaster, PA. Built by neighbors, no ads.">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/nav.js" defer></script>
+  <script src="js/auth.js" defer></script>
   <script src="js/tabs.js" defer></script>
 </head>
 <body>
@@ -26,7 +28,7 @@
       <div class="quick">
         <a href="events.html">Browse events<small>See what's coming up</small></a>
         <a href="places.html">Explore the map<small>Find places around the county</small></a>
-        <a href="hosts.html">Meet the hosts<small>Groups and people running things</small></a>
+        <a href="search.html?types=hosts">Meet the hosts<small>Groups and people running things</small></a>
       </div>
 
       <h2>What this site is</h2>

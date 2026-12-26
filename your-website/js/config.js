@@ -4,6 +4,7 @@ window.SITE = {
   name: "lancasterpa.events",
   supabaseUrl: "https://vynojhieyxcjditjwoct.supabase.co",
   supabaseKey: "sb_publishable_3xU_D7gBonPvQnulqhFWlQ_ioyPxu8i",
-  discordUrl: "https://discord.gg/G9rTANhvJM",              // TODO: your Discord invite link
-  repoUrl: "https://github.com/your-repo-account/your-repository"       // TODO: your GitHub repo URL
+  discordUrl: "https://discord.gg/REPLACE_ME",              // TODO: your Discord invite link
+  repoUrl: "https://github.com/REPLACE_ME/REPLACE_ME",      // TODO: your GitHub repo URL
+  turnstileSiteKey: "REPLACE_ME"                            // TODO: Cloudflare Turnstile public site key
 };

@@ -7,17 +7,32 @@
   <meta name="description" content="Log in to lancasterpa.events.">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/nav.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/login.js" defer></script>
 </head>
 <body>
   <header id="site-header"></header>
 
   <main id="main">
     <h1>Log in</h1>
-    <p class="lede">Join the server to create an account.</p>
-    <p>Accounts are made by hand. Join the Discord server, ask for an account, and you'll get a user ID and password.</p>
-    <p><a class="btn" data-discord href="#">Join the Discord server</a></p>
-    <div class="empty">The login form is coming in the next step.</div>
+    <form id="form" class="form" novalidate>
+      <div class="field">
+        <label for="uid">User ID</label>
+        <input id="uid" name="uid" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="pw">Password</label>
+        <input id="pw" name="pw" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit">Log in</button>
+      <p id="status" class="status" role="status"></p>
+    </form>
+    <h2>Need an account?</h2>
+    <p>Join the server to create an account. Accounts are made by hand: join the Discord server and ask, and you'll get a user ID and password.</p>
+    <p><a class="btn quiet" data-discord href="#">Join the Discord server</a></p>
   </main>
 
   <footer id="site-footer"></footer>

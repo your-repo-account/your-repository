@@ -265,6 +265,18 @@ create policy "images public read"  on storage.objects for select using (bucket_
 create policy "images user upload"  on storage.objects for insert to authenticated with check (bucket_id = 'images' and is_active());
 create policy "images owner delete" on storage.objects for delete to authenticated using (bucket_id = 'images' and (owner = auth.uid() or is_admin()));
 
+-- ============ API ROLE PRIVILEGES ============
+-- RLS policies restrict rows; SQL grants allow the Supabase API roles to reach the tables.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.tags, public.hosts, public.places, public.events,
+  public.event_exceptions, public.event_hosts, public.event_places, public.event_tags,
+  public.place_tags, public.host_tags to anon, authenticated;
+grant insert, update, delete on public.hosts, public.places, public.events, public.tags to authenticated;
+grant insert, update, delete on public.event_exceptions, public.event_hosts, public.event_places,
+  public.event_tags, public.place_tags, public.host_tags to authenticated;
+grant update on public.profiles to authenticated;
+grant select, update on public.reports to authenticated;
+
 -- ============ AFTER RUNNING ============
 -- 1. Auth > Providers > Email: turn OFF "Allow new users to sign up" and OFF "Confirm email".
 -- 2. Auth > Users > Add user, e.g. email  jane@users.lancasterpa.events , password <yours>,

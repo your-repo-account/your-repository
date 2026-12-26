@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Add an event | lancasterpa.events</title>
+  <meta name="description" content="Add an event to lancasterpa.events.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/nav.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/add-event.js" defer></script>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <h1>Add an event</h1>
+    <form id="form" class="form" novalidate>
+      <div class="field">
+        <label for="title">Title (required)</label>
+        <input id="title" name="title" type="text" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="event-status">Status (required)</label>
+        <select id="event-status" name="event_status">
+          <option value="on-schedule" selected>On schedule</option>
+          <option value="waiting for interest">Waiting for interest</option>
+          <option value="canceled">Canceled</option>
+        </select>
+      </div>
+
+      <fieldset>
+        <legend>When (Eastern time)</legend>
+        <div class="field"><label for="start">Starts</label><input id="start" name="start" type="datetime-local"></div>
+        <div class="field"><label for="end">Ends</label><input id="end" name="end" type="datetime-local"></div>
+        <p class="hint">Leave the end blank and the event lasts until the end of that day. Only events waiting for interest can skip the start.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Repeats</legend>
+        <div class="field">
+          <label for="repeat">How often</label>
+          <select id="repeat" name="repeat">
+            <option value="none" selected>Does not repeat</option>
+            <option value="daily">Every day</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly-date">Monthly, on a date (like the 17th)</option>
+            <option value="monthly-nth">Monthly, on a weekday (like the first Friday)</option>
+          </select>
+        </div>
+        <div data-rep="weekly" hidden>
+          <div class="field"><label for="interval">Every how many weeks</label><input id="interval" name="interval" type="number" min="1" max="12" value="1" class="inline-num"></div>
+          <div class="checks" role="group" aria-label="Days of the week"><label><input type="checkbox" name="day" value="SU"> Sun</label><label><input type="checkbox" name="day" value="MO"> Mon</label><label><input type="checkbox" name="day" value="TU"> Tue</label><label><input type="checkbox" name="day" value="WE"> Wed</label><label><input type="checkbox" name="day" value="TH"> Thu</label><label><input type="checkbox" name="day" value="FR"> Fri</label><label><input type="checkbox" name="day" value="SA"> Sat</label></div>
+          <p class="hint">Leave all unchecked to use the start date's weekday.</p>
+        </div>
+        <div data-rep="monthly-date" hidden>
+          <div class="field"><label for="monthday">Day of the month</label><input id="monthday" name="monthday" type="number" min="1" max="31" class="inline-num"></div>
+          <p class="hint">Leave blank to use the start date's day.</p>
+        </div>
+        <div data-rep="monthly-nth" hidden>
+          <div class="field"><label for="nth">Which one</label>
+            <select id="nth" name="nth"><option value="1">First</option><option value="2">Second</option><option value="3">Third</option><option value="4">Fourth</option><option value="last">Last</option></select>
+          </div>
+          <div class="field"><label for="nthday">Weekday</label>
+            <select id="nthday" name="nthday"><option value="SU">Sunday</option><option value="MO">Monday</option><option value="TU">Tuesday</option><option value="WE">Wednesday</option><option value="TH">Thursday</option><option value="FR">Friday</option><option value="SA">Saturday</option></select>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" maxlength="5000"></textarea>
+      </div>
+      <div class="field">
+        <span class="label" id="lbl-image">Image (poster, flyer, photo)</span>
+        <div id="image" role="group" aria-labelledby="lbl-image"></div>
+      </div>
+      <div class="field">
+        <label for="sources">Links</label>
+        <textarea id="sources" name="sources" placeholder="One link per line (event postings)"></textarea>
+      </div>
+      <div class="field">
+        <label for="contact">Contact</label>
+        <input id="contact" name="contact" type="text" maxlength="200">
+        <p class="hint">Who to ask about the event. A social media handle is best.</p>
+      </div>
+      <div class="field">
+        <label for="cost">Cost in dollars</label>
+        <input id="cost" name="cost" type="number" min="0" max="1000" step="1" inputmode="numeric" class="inline-num">
+        <p class="hint">0 shows as Free. Leave blank if unknown. For donation events, use 0 and add a tag like suggested-donation-25.</p>
+      </div>
+      <div class="field">
+        <label for="age">Age</label>
+        <select id="age" name="age"><option value="">Any age</option><option value="18+">18+</option><option value="21+">21+</option></select>
+      </div>
+
+      <div class="field">
+        <span class="label" id="lbl-hosts">Hosts</span>
+        <div id="hosts" role="group" aria-labelledby="lbl-hosts"></div>
+        <p class="hint">Pick from hosts already on the site. <a href="add-host.html">Add a host first</a> if yours isn't there.</p>
+      </div>
+      <div class="field">
+        <span class="label" id="lbl-places">Places (up to 5)</span>
+        <div id="places" role="group" aria-labelledby="lbl-places"></div>
+        <p class="hint">Pick from places already on the site. <a href="add-place.html">Add a place first</a> if yours isn't there.</p>
+      </div>
+      <fieldset>
+        <legend>Other addresses (up to 5)</legend>
+        <p class="hint">For an address that isn't a place on the site, or "DM for address" with who to message.</p>
+        <div id="addresses"></div>
+        <button id="add-address" type="button" class="btn quiet small">Add an address</button>
+      </fieldset>
+
+      <div class="field">
+        <span class="label" id="lbl-tags">Tags</span>
+        <div id="tags" role="group" aria-labelledby="lbl-tags"></div>
+        <p class="hint">Examples: yoga, jazz, free-parking</p>
+      </div>
+      <button class="btn" type="submit">Add event</button>
+      <p id="status" class="status" role="status"></p>
+    </form>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Search | lancasterpa.events</title>
+  <meta name="description" content="Search events, hosts, and places around Lancaster County.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/nav.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/search.js" defer></script>
+  <script src="js/search-page.js" defer></script>
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="main">
+    <h1>Search</h1>
+    <form id="search-form" class="search-row" role="search">
+      <label class="sr-only" for="search-query">Search events, hosts, and places</label>
+      <input id="search-query" name="q" type="search" placeholder="Try a title, address, or tag:jazz">
+      <button class="btn" type="submit">Search</button>
+    </form>
+    <fieldset class="search-types">
+      <legend>Search in</legend>
+      <label><input type="checkbox" value="events"> Events</label>
+      <label><input type="checkbox" value="hosts"> Hosts</label>
+      <label><input type="checkbox" value="places"> Places</label>
+    </fieldset>
+    <p id="result-count" class="hint" aria-live="polite"></p>
+    <div id="search-results" aria-live="polite"></div>
+    <button id="load-more" class="btn quiet" type="button" hidden>Load More</button>
+  </main>
+  <footer id="site-footer"></footer>
+</body>
+</html>
