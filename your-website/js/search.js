@@ -18,8 +18,8 @@ window.Search = (function () {
         (item.tags || []).some((tag) => tag.includes(value));
     });
   }
-  function href(type, title) {
-    return `search.html?${new URLSearchParams({ types: type, q: title })}`;
+  function href(title) {
+    return `search.html?${new URLSearchParams({ q: title })}`;
   }
   return { parse, matches, href };
 })();

@@ -77,6 +77,13 @@ main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
 .header-search-toggle svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; }
 .header-actions { display: flex; align-items: center; gap: 0.5rem; }
 .header-auth-status { color: var(--muted); font-size: 0.8rem; }
+.bar.is-authenticated .header-actions {
+  padding: 0.25rem 0.35rem 0.25rem 0.7rem;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  box-shadow: 0 2px 8px rgba(24, 32, 40, .06);
+}
+.bar.is-authenticated .header-actions .login { border: 0; background: transparent; }
+.bar.is-authenticated .header-create { box-shadow: 0 1px 2px rgba(24, 32, 40, .12); }
 .login {
   font-size: 0.9rem; font-weight: 500; text-decoration: none;
   border: 1px solid var(--line); border-radius: var(--radius);
@@ -104,10 +111,37 @@ button.login { font: inherit; font-size: 0.9rem; font-weight: 500; color: inheri
   .header-search { order: 3; margin: 0; }
   .header-search.is-open input[type="search"] { top: calc(100% + 0.25rem); left: 0; right: auto; }
 }
+@media (max-width: 480px) {
+  .bar.is-authenticated {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem 0.5rem; padding: 0.65rem 1rem;
+  }
+  .bar.is-authenticated .brand { grid-column: 1; grid-row: 1; font-size: 1.05rem; white-space: nowrap; }
+  .bar.is-authenticated .header-actions {
+    grid-column: 2; grid-row: 1; gap: 0.4rem; margin: 0;
+    padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  }
+  .bar.is-authenticated .header-actions .login {
+    min-height: 2.35rem; padding: 0.4rem 0.65rem; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--surface); font-size: 0.8rem;
+  }
+  .bar.is-authenticated .header-create {
+    display: inline-flex; min-height: 2.35rem; align-items: center;
+    padding: 0.4rem 0.7rem; font-size: 0.78rem;
+  }
+  .bar.is-authenticated .header-search {
+    grid-column: 1 / -1; grid-row: 2; display: flex; width: 100%;
+    flex: initial; max-width: none; margin: 0;
+  }
+  .bar.is-authenticated .header-search input[type="search"] {
+    display: block; position: static; width: 100%; min-height: 2.5rem; box-shadow: none;
+  }
+  .bar.is-authenticated .header-search-toggle { display: none; }
+}
 
 /* ---------- nav: bottom tab bar on phones ---------- */
 .nav {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
   background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -291,7 +325,7 @@ input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--ink)
 .card h2, .card h3 { margin-top: 0; }
 .card-links { display: grid; gap: 0.35rem; }
 .calendar { min-height: 32rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.calendar .fc {
+.calendar.fc {
   --fc-page-bg-color: var(--surface);
   --fc-neutral-bg-color: #f1f3f5;
   --fc-neutral-text-color: var(--muted);
@@ -308,15 +342,41 @@ input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--ink)
   --fc-event-text-color: #263747;
   --fc-today-bg-color: #f5f7e9;
 }
-.calendar .fc .fc-button { border-radius: 999px; box-shadow: none; font-weight: 600; text-transform: capitalize; }
-.calendar .fc .fc-button:focus { box-shadow: 0 0 0 3px rgba(52, 68, 84, .18); }
-.calendar .fc .fc-toolbar { gap: 0.75rem; }
-.calendar .fc .fc-toolbar-title { font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 700; }
-.calendar .fc .fc-daygrid-day-number, .calendar .fc .fc-col-header-cell-cushion { color: var(--ink); text-decoration: none; }
-.calendar .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number { font-weight: 700; }
-.calendar .fc .fc-event { border-radius: 6px; padding: 1px 3px; cursor: pointer; }
+.calendar.fc .fc-button { border-radius: 999px; box-shadow: none; font-weight: 600; text-transform: capitalize; }
+.calendar.fc .fc-button:focus { box-shadow: 0 0 0 3px rgba(52, 68, 84, .18); }
+.calendar.fc .fc-toolbar { gap: 0.75rem; }
+.calendar.fc .fc-toolbar-title { font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 700; }
+.calendar.fc .fc-daygrid-day-number, .calendar.fc .fc-col-header-cell-cushion { color: var(--ink); text-decoration: none; }
+.calendar.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number { font-weight: 700; }
+.calendar.fc .fc-event { border-radius: 6px; padding: 1px 3px; cursor: pointer; }
+.calendar.fc .fc-event * { cursor: pointer; }
 .calendar .past { opacity: .5; }
 .calendar .canceled { text-decoration: line-through; }
+@media (max-width: 759px) {
+  .calendar.fc { min-width: 0; padding: 0.4rem; }
+  .calendar.fc .fc-toolbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title title" "previous actions";
+    align-items: center; gap: 0.45rem;
+  }
+  .calendar.fc .fc-toolbar-chunk:nth-child(1) { grid-area: previous; }
+  .calendar.fc .fc-toolbar-chunk:nth-child(2) { grid-area: title; justify-self: center; }
+  .calendar.fc .fc-toolbar-chunk:nth-child(3) { grid-area: actions; justify-self: end; }
+  .calendar.fc .fc-toolbar-title { font-size: 1.15rem; text-align: center; }
+  .calendar.fc .fc-button { padding: 0.3rem 0.4rem; font-size: 0.75rem; }
+  .calendar.fc .fc-view-harness { min-width: 0; }
+  .calendar.fc .fc-daygrid-day-frame { height: 4.25rem; overflow: hidden; }
+  .calendar.fc .fc-daygrid-day-events { max-height: 2.5rem; overflow: hidden; }
+  .calendar.fc .fc-daygrid-event {
+    overflow: hidden; margin-bottom: 0; padding: 0 1px;
+    white-space: nowrap; font-size: 0.72rem; line-height: 1;
+  }
+  .calendar.fc .fc-daygrid-event .fc-event-main { min-width: 0; overflow: hidden; }
+  .calendar.fc .fc-daygrid-event .fc-event-time { display: none; }
+  .calendar.fc .fc-event-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .calendar.fc .fc-list-event-title { white-space: normal; overflow-wrap: anywhere; }
+  .calendar.fc .fc-list-event-time { white-space: nowrap; }
+}
 .waiting-section { margin-top: 2rem; }
 .waiting-item { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.75rem; margin-bottom: 0.5rem; }
 .unmapped-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }

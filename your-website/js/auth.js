@@ -59,6 +59,7 @@
   // Header: swap "Log in" for "Log out"; show/hide login-dependent bits.
   Auth.current().then((me) => {
     window.ME = me;
+    document.querySelector(".bar")?.classList.toggle("is-authenticated", !!me);
     const link = document.querySelector(".login");
     if (me && link) {
       const out = document.createElement("button");

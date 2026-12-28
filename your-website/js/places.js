@@ -23,15 +23,8 @@
     events: (row.event_places || []).map((x) => x.events).filter(Boolean),
   }));
   const mapStatus = document.getElementById("map-status");
+  const backfillButton = document.getElementById("backfill-coordinates");
   const markers = new Map();
-  const geocodeCacheKey = "lancasterpa.events.place-coordinates.v1";
-  let geocodeCache = {};
-  try {
-    const cached = JSON.parse(localStorage.getItem(geocodeCacheKey) || "{}");
-    if (cached && typeof cached === "object" && !Array.isArray(cached)) geocodeCache = cached;
-  } catch (error) {
-    console.warn("Could not read cached place coordinates.", error);
-  }
 
   function coordinatesFor(place) {
     if (place.lat == null || place.lng == null || place.lat === "" || place.lng === "") return null;
@@ -58,44 +51,6 @@
     const marker = L.marker([position.lat, position.lng], { icon: pinIcon(place) });
     marker.on("click", () => openPlace(place));
     markers.set(place.id, marker);
-  }
-
-  function saveGeocodeCache() {
-    try {
-      localStorage.setItem(geocodeCacheKey, JSON.stringify(geocodeCache));
-    } catch (error) {
-      console.warn("Could not cache place coordinates.", error);
-    }
-  }
-
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  async function geocodeAddress(address) {
-    const query = address.trim();
-    if (!query || /@|^(dm|message|contact)\b/i.test(query)) return null;
-    const key = query.toLowerCase();
-    if (Object.prototype.hasOwnProperty.call(geocodeCache, key)) {
-      const cached = geocodeCache[key];
-      return cached && Number.isFinite(cached.lat) && Number.isFinite(cached.lng) ? cached : null;
-    }
-
-    await wait(1100);
-    const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us" +
-      "&viewbox=-77.0,40.5,-75.6,39.6&bounded=1&q=" + encodeURIComponent(query);
-    const response = await fetch(url);
-    if (!response.ok) {
-      const error = new Error(`Address lookup failed (${response.status}).`);
-      error.status = response.status;
-      throw error;
-    }
-    const hits = await response.json();
-    if (!Array.isArray(hits)) throw new Error("Address lookup returned an invalid response.");
-    const hit = hits[0];
-    const position = hit ? { lat: Number(hit.lat), lng: Number(hit.lon) } : null;
-    const valid = position && Number.isFinite(position.lat) && Number.isFinite(position.lng) &&
-      UI.withinRange(position.lat, position.lng) ? position : null;
-    geocodeCache[key] = valid;
-    saveGeocodeCache();
-    return valid;
   }
 
   function appendLink(parent, text, href) {
@@ -154,7 +109,7 @@
     if (place.events.length) {
       const h = document.createElement("h3"); h.textContent = "Events"; root.append(h);
       const list = document.createElement("div"); list.className = "detail-list";
-      place.events.forEach((ev) => appendLink(list, ev.title, Search.href("events", ev.title)));
+      place.events.forEach((ev) => appendLink(list, ev.title, Search.href(ev.title)));
       root.append(list);
     }
     const actions = document.createElement("div"); actions.className = "detail-actions";
@@ -198,6 +153,13 @@
     });
   }
 
+  function updateBackfillVisibility() {
+    backfillButton.closest("[data-admin-only]").hidden =
+      window.ME?.role !== "admin" || window.ME.disabled;
+  }
+  updateBackfillVisibility();
+  document.addEventListener("auth-ready", updateBackfillVisibility);
+
   rows.forEach((place) => {
     const position = coordinatesFor(place);
     if (position) makeMarker(place, position);
@@ -208,50 +170,6 @@
     if (!position) return;
     map.flyTo([position.lat, position.lng], 16);
     setTimeout(() => openPlace(place), 300);
-  }
-
-  async function locateMissingPlaces(priorityPlace) {
-    const missing = rows.filter((place) => !markers.has(place.id));
-    if (!missing.length) return;
-    if (priorityPlace) {
-      const index = missing.findIndex((place) => place.id === priorityPlace.id);
-      if (index > 0) missing.unshift(missing.splice(index, 1)[0]);
-    }
-
-    let found = 0, failed = 0, processed = 0, rateLimited = false;
-    mapStatus.textContent = `Finding coordinates for ${missing.length} places without map pins...`;
-    for (const place of missing) {
-      try {
-        const position = await geocodeAddress(place.address || "");
-        if (position) {
-          makeMarker(place, position);
-          found++;
-          const marker = markers.get(place.id);
-          const terms = Search.parse(document.getElementById("place-search").value);
-          if (Search.matches(place, terms, ["title", "description", "address"])) cluster.addLayer(marker);
-          renderUnmappedPlaces();
-        } else {
-          failed++;
-        }
-      } catch (error) {
-        console.error(`Could not find coordinates for ${place.title}.`, error);
-        failed++;
-        if (error.status === 429) {
-          rateLimited = true;
-        }
-      }
-      if (priorityPlace && place.id === priorityPlace.id) {
-        if (place.mapPosition) showPlace(place);
-        else openPlace(place);
-      }
-      processed++;
-      mapStatus.textContent = `Located ${found} places; checked ${processed} of ${missing.length} without map pins...`;
-      if (rateLimited) break;
-    }
-    applyFilter();
-    mapStatus.textContent = failed
-      ? `Found coordinates for ${found} places. Could not locate ${failed} by address; add or correct coordinates by editing those places.${rateLimited ? " Address lookup is temporarily rate-limited." : ""}`
-      : `Found coordinates for ${found} places from their addresses.`;
   }
 
   function applyFilter() {
@@ -265,10 +183,80 @@
     renderUnmappedPlaces();
   }
 
+  async function geocodeAddress(address) {
+    const query = String(address || "").trim();
+    if (!query || /@|^(dm|message|contact)\b/i.test(query)) return null;
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us" +
+      "&viewbox=-77.0,40.5,-75.6,39.6&q=" + encodeURIComponent(query);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Address lookup failed (${response.status}).`);
+    const hits = await response.json();
+    if (!Array.isArray(hits)) throw new Error("Address lookup returned an invalid response.");
+    const hit = hits[0];
+    if (!hit) return null;
+    const lat = Number(hit.lat), lng = Number(hit.lon);
+    return Number.isFinite(lat) && Number.isFinite(lng) && UI.withinRange(lat, lng)
+      ? { lat, lng }
+      : null;
+  }
+
+  async function saveCoordinates(place, position) {
+    let update = sb.from("places").update(position).eq("id", place.id);
+    update = place.lat == null ? update.is("lat", null) : update.eq("lat", place.lat);
+    update = place.lng == null ? update.is("lng", null) : update.eq("lng", place.lng);
+    const { data, error } = await update.select("id").maybeSingle();
+    if (error) throw error;
+    if (!data) return false;
+    place.lat = position.lat;
+    place.lng = position.lng;
+    return true;
+  }
+
+  backfillButton.addEventListener("click", async () => {
+    const pending = rows.filter((place) => !markers.has(place.id));
+    if (!pending.length) {
+      mapStatus.textContent = "All places already have usable map coordinates.";
+      return;
+    }
+
+    backfillButton.disabled = true;
+    let updated = 0, unresolved = 0;
+    try {
+      for (const [index, place] of pending.entries()) {
+        const position = await geocodeAddress(place.address);
+        if (!position) {
+          unresolved++;
+        } else if (await saveCoordinates(place, position)) {
+          makeMarker(place, position);
+          updated++;
+          applyFilter();
+        } else {
+          unresolved++;
+        }
+        mapStatus.textContent = `Saved coordinates for ${updated}; checked ${index + 1} of ${pending.length} places.`;
+      }
+      mapStatus.textContent = unresolved
+        ? `Saved coordinates for ${updated} places. ${unresolved} still need a usable address or manual pin.`
+        : `Saved coordinates for all ${updated} places.`;
+    } catch (error) {
+      mapStatus.textContent = `Coordinate lookup stopped: ${error.message}`;
+    } finally {
+      backfillButton.disabled = false;
+      applyFilter();
+    }
+  });
+
   document.getElementById("place-search").addEventListener("input", applyFilter);
   applyFilter();
   const deep = location.hash.match(/^#place=([0-9a-f-]+)$/i);
   const deepPlace = deep && rows.find((row) => row.id === deep[1]);
-  if (deepPlace && markers.has(deepPlace.id)) showPlace(deepPlace);
-  locateMissingPlaces(deepPlace);
+  if (deepPlace) {
+    if (markers.has(deepPlace.id)) showPlace(deepPlace);
+    else openPlace(deepPlace);
+  }
+  const unpinnedCount = rows.length - markers.size;
+  mapStatus.textContent = unpinnedCount
+    ? `Showing ${markers.size} places on the map. ${unpinnedCount} still need coordinates; admins can find and save them above.`
+    : `Showing ${markers.size} places on the map.`;
 })();

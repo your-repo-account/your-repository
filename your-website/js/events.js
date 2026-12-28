@@ -134,11 +134,11 @@
     }
     if ((ev.event_places || []).length) {
       addText(root, "h3", "Places");
-      ev.event_places.forEach((x) => x.places && addLink(root, x.places.title, Search.href("places", x.places.title)));
+      ev.event_places.forEach((x) => x.places && addLink(root, x.places.title, Search.href(x.places.title)));
     }
     if ((ev.event_hosts || []).length) {
       addText(root, "h3", "Hosts");
-      ev.event_hosts.forEach((x) => x.hosts && addLink(root, x.hosts.title, Search.href("hosts", x.hosts.title)));
+      ev.event_hosts.forEach((x) => x.hosts && addLink(root, x.hosts.title, Search.href(x.hosts.title)));
     }
     if ((ev.sources || []).length) {
       addText(root, "h3", "Sources");
@@ -187,18 +187,28 @@
   const nowWall = toEtWall(new Date().toISOString());
   const nowFloat = new Date(nowWall + "Z");
   let current = [...events];
+  const mobileCalendar = matchMedia("(max-width: 759px)");
+  const toolbarFor = (mobile) => mobile
+    ? { left: "prev,next", center: "title", right: "today,dayGridMonth,listWeek" }
+    : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,listWeek" };
   function currentEvents() {
     return current.flatMap((ev) => toCalendarEvents(ev));
   }
   const cal = new FullCalendar.Calendar(document.getElementById("cal"), {
     timeZone: "UTC", now: nowWall,
-    initialView: matchMedia("(max-width: 759px)").matches ? "listWeek" : "dayGridMonth",
-    headerToolbar: { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,listWeek" },
+    initialView: mobileCalendar.matches ? "listWeek" : "dayGridMonth",
+    headerToolbar: toolbarFor(mobileCalendar.matches),
+    dayMaxEvents: mobileCalendar.matches ? 2 : false,
     events: (info, ok) => ok(currentEvents()),
     eventClassNames: (a) => ((a.event.end || a.event.start) < nowFloat ? ["past"] : []),
     eventClick: (info) => openDetail(info.event.extendedProps.ev, info.event.startStr),
   });
   cal.render();
+  mobileCalendar.addEventListener("change", (event) => {
+    cal.setOption("headerToolbar", toolbarFor(event.matches));
+    cal.setOption("dayMaxEvents", event.matches ? 2 : false);
+    if (event.matches && cal.view.type === "timeGridWeek") cal.changeView("listWeek");
+  });
 
   function applyFilter() {
     const terms = Search.parse(document.getElementById("event-search").value);
