@@ -31,7 +31,12 @@
       <input id="place-search" type="search" placeholder="Search or tag:noisy">
     </div>
     <div id="place-empty" class="empty" hidden></div>
+    <p id="map-status" class="hint" role="status" aria-live="polite"></p>
     <div id="map" class="map map-page" role="application" aria-label="Map of places"></div>
+    <section id="unmapped-section" class="waiting-section" hidden>
+      <h2>Places without a map pin</h2>
+      <div id="unmapped-list" class="unmapped-list"></div>
+    </section>
     <dialog id="place-dialog" class="detail-dialog">
       <div id="place-detail"></div>
       <form method="dialog"><button class="btn quiet">Close</button></form>

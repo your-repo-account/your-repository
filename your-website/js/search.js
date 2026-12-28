@@ -18,5 +18,8 @@ window.Search = (function () {
         (item.tags || []).some((tag) => tag.includes(value));
     });
   }
-  return { parse, matches };
+  function href(type, title) {
+    return `search.html?${new URLSearchParams({ types: type, q: title })}`;
+  }
+  return { parse, matches, href };
 })();

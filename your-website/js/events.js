@@ -76,51 +76,78 @@
   function openDetail(ev, occurrence) {
     const root = document.getElementById("event-detail");
     root.replaceChildren();
-    if (ev.status === "waiting for interest") addText(root, "p", "Interested in joining? Contact them, check the sources, or ask the host.");
-    if (ev.status === "canceled") addText(root, "p", "Canceled", "status error");
     addText(root, "h2", ev.title);
+    const statusLabels = {
+      canceled: ["Canceled", "event-status-canceled"],
+      "waiting for interest": ["Waiting for interest", "event-status-waiting"],
+      "on-schedule": ["On schedule", "event-status-scheduled"],
+    };
+    if (statusLabels[ev.status]) {
+      const [label, color] = statusLabels[ev.status];
+      addText(root, "p", label, `event-status ${color}`);
+    }
+    if (ev.start_at) {
+      const fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York", month: "short", day: "numeric",
+        hour: "numeric", minute: "2-digit",
+      });
+      const start = new Date(ev.start_at);
+      let dateText = fmt.format(start);
+      if (ev.end_at) {
+        const end = new Date(ev.end_at);
+        const sameDay = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
+        }).format(start) === new Intl.DateTimeFormat("en-CA", {
+          timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
+        }).format(end);
+        const endText = sameDay
+          ? new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York", hour: "numeric", minute: "2-digit",
+          }).format(end)
+          : fmt.format(end);
+        dateText += " - " + endText;
+      }
+      addText(root, "p", dateText, "event-date");
+    }
+    addText(root, "p", ev.description);
+    if (ev.cost === 0) addText(root, "p", "Cost: Free");
+    else if (ev.cost != null) addText(root, "p", `Cost: $${ev.cost}`);
+    if (ev.status === "waiting for interest") addText(root, "p", "Interested in joining? Contact them, check the sources, or ask the host.");
     if (ev.image_url) {
       const img = document.createElement("img"); img.src = ev.image_url; img.alt = ev.title; root.append(img);
     }
-    addText(root, "p", ev.description);
-    if (ev.status) addText(root, "p", ev.status === "on-schedule" ? "On schedule" : ev.status);
-    if (ev.start_at) {
-      const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" });
-      addText(root, "p", "When: " + fmt.format(new Date(ev.start_at)) + (ev.end_at ? " to " + fmt.format(new Date(ev.end_at)) : ""));
-    }
-    if (ev.cost === 0) addText(root, "p", "Cost: Free");
-    else if (ev.cost != null) addText(root, "p", `Cost: $${ev.cost}`);
     if (ev.age) addText(root, "p", `Age: ${ev.age}`);
-    if ((ev.event_hosts || []).length) {
-      addText(root, "h3", "Hosts");
-      ev.event_hosts.forEach((x) => x.hosts && addText(root, "p", x.hosts.title));
-    }
-    if ((ev.event_places || []).length) {
-      addText(root, "h3", "Places");
-      ev.event_places.forEach((x) => x.places && addLink(root, x.places.title, `places.html#place=${x.places.id}`));
-    }
-    if ((ev.addresses || []).length) {
-      addText(root, "h3", "Other addresses");
-      ev.addresses.forEach((a) => {
+    const placeAddresses = (ev.event_places || [])
+      .map((x) => x.places && x.places.address)
+      .filter(Boolean);
+    const addresses = ev.addresses || [];
+    if (addresses.length || placeAddresses.length) {
+      addText(root, "h3", "Addresses");
+      addresses.forEach((a) => {
         if (a.text) addText(root, "p", a.text);
         if (a.dm) addLink(root, "Message for address", /^https?:/.test(a.dm) ? a.dm : null);
       });
+      const shownAddresses = new Set(addresses.map((a) => a.text).filter(Boolean));
+      placeAddresses.forEach((address) => {
+        if (!shownAddresses.has(address)) addText(root, "p", address);
+      });
+    }
+    if ((ev.event_places || []).length) {
+      addText(root, "h3", "Places");
+      ev.event_places.forEach((x) => x.places && addLink(root, x.places.title, Search.href("places", x.places.title)));
+    }
+    if ((ev.event_hosts || []).length) {
+      addText(root, "h3", "Hosts");
+      ev.event_hosts.forEach((x) => x.hosts && addLink(root, x.hosts.title, Search.href("hosts", x.hosts.title)));
     }
     if ((ev.sources || []).length) {
       addText(root, "h3", "Sources");
       ev.sources.forEach((src) => addLink(root, src, src));
     }
     if (ev.contact) {
-      const contactWrap = document.createElement("div");
-      const reveal = document.createElement("button");
-      reveal.type = "button"; reveal.className = "btn quiet small"; reveal.textContent = "Show contact";
-      reveal.onclick = () => {
-        contactWrap.replaceChildren();
-        if (/^https?:/.test(ev.contact)) addLink(contactWrap, ev.contact, ev.contact);
-        else if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ev.contact)) addLink(contactWrap, ev.contact, "mailto:" + ev.contact);
-        else addText(contactWrap, "span", ev.contact);
-      };
-      contactWrap.append(reveal); root.append(contactWrap);
+      if (/^https?:/.test(ev.contact)) addLink(root, ev.contact, ev.contact);
+      else if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ev.contact)) addLink(root, ev.contact, "mailto:" + ev.contact);
+      else addText(root, "p", ev.contact);
     }
     if (ev.tags.length) {
       addText(root, "h3", "Tags");
@@ -149,6 +176,10 @@
       };
       actions.append(edit, remove);
     }
+    const close = document.createElement("button");
+    close.type = "button"; close.className = "btn quiet"; close.textContent = "Close";
+    close.onclick = () => document.getElementById("event-dialog").close();
+    actions.append(close);
     root.append(actions);
     document.getElementById("event-dialog").showModal();
   }
