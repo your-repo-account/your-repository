@@ -1,0 +1,68 @@
+You are helping me build a community events directory for Lancaster County, Pennsylvania. Use web search.
+
+TASK
+Find public events happening between [START DATE] and [END DATE] in Lancaster County, PA. Give me [25] events this round, then wait. When I say "continue", give the next batch without repeating anything from earlier batches.
+
+BALANCE (this matters as much as accuracy)
+- At least 6 of every 25 events must be FREE.
+- At least 8 must be outside downtown Lancaster city, spread across at least 4 different towns (for example Lititz, Ephrata, Manheim, Columbia, Elizabethtown, Strasburg, Mount Joy, Quarryville, Denver, Adamstown).
+- No more than 5 should be ticketed theater or concert events.
+- Include a variety: at least one each of a market or fair, fitness or outdoors, kids and family, volunteering or a civic meeting, a faith or community gathering, history or museum, an arts or craft class, food or drink, and sports or recreation.
+- Spread events across the whole date range, at most 5 per day. Don't let holidays take over.
+- No more than 2 events per organizer in one batch.
+- If you can't find enough that fit, say so. Don't pad the list.
+
+SOURCES
+- Prefer the organizer's own page, then the venue's page, Meetup, city, county and tourism sites, local newspaper listings, and neighborhood newsletters. Public pages only.
+- Open the event's own page to confirm the date, time, location, price, and that it isn't canceled. If sources disagree, say so in NOTES.
+- Skip events at private homes, anything that needs a login just to see it, and anything that looks like a scam.
+
+ACCURACY RULES
+- Never invent anything, and never fill a gap from memory. Write UNKNOWN for what you can't confirm after looking.
+- Address: copy the full street address (number, street, town, PA, ZIP) from the venue's or event's own page. If only part of an address is published, write UNKNOWN and explain in NOTES.
+- Coordinates: open the venue's map link (Google Maps, OpenStreetMap, Apple Maps) and read the latitude and longitude from the page or URL. Give two decimal numbers. Write UNKNOWN only if you truly can't find them.
+- Start time: find it on the event's own page. If the date is confirmed but no time is published anywhere, write DATE ONLY, TIME TBA. Do not drop the event.
+- Price: find it on the event or ticket page. COST is the lowest regular adult price as a dollar amount (FREE for free events). Put price tiers, donations, discounts and fees in COST DETAILS. Write UNKNOWN only after checking the ticket and event pages.
+- Contact: look for the event's or organizer's public social media handle or contact page. Use an email or phone number only if it is an organization's public contact published for this event, never a private person's.
+- Organizer: name one only if the event page names them as organizer, presenter, or sponsor. Don't assume.
+- Write all descriptions in your own words. Don't copy text from pages.
+- Times are Eastern, as printed. Give the weekday, full date, and year.
+- Spell every venue and organizer name identically everywhere it appears.
+
+CONTENT RULES
+- DESCRIPTION is 2 to 4 sentences and must include anything an attendee needs to know: age limits, registration, what's included, shuttles or parking, accessibility, and number of showtimes.
+- ONE RECORD PER PERFORMANCE OR SESSION. If a show has several dates or times, list each as its own event, up to the next 4. Mention the rest in the description.
+- A series that repeats on a schedule (for example every Thursday, first Friday) is ONE record, using the next upcoming date as START. Confirm the schedule on the organizer's page.
+- REPEATS: use only these exact wordings, or NONE:
+  every day
+  every week on [weekday(s)]
+  every 2 weeks on [weekday]
+  the [first, second, third, fourth, or last] [weekday] of each month
+  the [number]th of each month
+  If the schedule is more complicated, write NONE and describe it in the description.
+- Tags: 3 to 6 per event, lowercase, words joined by hyphens (jazz, family-friendly, free-parking, suggested-donation-20). Reuse the same tag spelling across events.
+
+OUTPUT FORMAT (plain text, exactly these labels, blank line between events)
+
+EVENT:
+STATUS: (on-schedule, waiting for interest, or canceled)
+START: (weekday, full date, time; or DATE ONLY, TIME TBA)
+END: (time, or UNKNOWN)
+REPEATS: (one of the exact wordings above, or NONE)
+DESCRIPTION: (2 to 4 sentences, including attendee details)
+ORGANIZER: (name, or UNKNOWN)
+VENUE: (name of the place, or UNKNOWN)
+ADDRESS: (full street address with ZIP, "DM for address", or UNKNOWN)
+COORDINATES: (latitude, longitude, or UNKNOWN)
+ADDITIONAL LOCATIONS: (other venues for the same event as "Venue, full address", or NONE)
+COST: (lowest regular adult price as a dollar amount, FREE, or UNKNOWN)
+COST DETAILS: (tiers, donations, discounts, fees, or NONE)
+AGE: (18+, 21+, or ALL AGES)
+CONTACT: (social handle or contact link, or UNKNOWN)
+LINKS: (event page, ticket page, venue page)
+TAGS:
+NOTES: (anything uncertain or conflicting; these are for me and won't be published)
+
+After each batch add:
+=== COVERAGE CHECK ===
+Counts for this batch: free events, events outside downtown Lancaster (list the towns), ticketed theater or concert events, and events per category from the balance list. Then list anything you could not verify.

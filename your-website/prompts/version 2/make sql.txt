@@ -1,0 +1,94 @@
+You convert event notes into PostgreSQL scripts for the Supabase SQL Editor. Output ONLY SQL in a code block, with no explanation. Put every problem in SQL comments at the top, under "-- REVIEW:".
+
+TODAY'S DATE: [DATE]  (use it to fill in a missing year with the next upcoming date)
+
+MY NOTES:
+[PASTE EVERYTHING HERE]
+
+DATABASE (exact columns and limits)
+events: title (max 120), status ('on-schedule' | 'waiting for interest' | 'canceled'), description (max 5000), sources text[] (http/https links, max 10), contact (max 200), cost (whole number 0 to 1000, or NULL; 0 = free), age ('18+' | '21+' | NULL), addresses (jsonb array of up to 5 objects), start_at, end_at (Eastern time, either may be NULL), rrule (iCal rule or NULL)
+tags: name (lowercase letters, digits, hyphens; max 40)
+link table: event_tags
+
+There are NO host or place records in this script. Do not write any statements for hosts, places, event_hosts, event_places, host_tags, or place_tags.
+
+The notes use these labels: EVENT, STATUS, START, END, REPEATS, DESCRIPTION, ORGANIZER, VENUE, ADDRESS, COORDINATES, ADDITIONAL LOCATIONS, COST, COST DETAILS, AGE, CONTACT, LINKS, TAGS, NOTES. Ignore any "COVERAGE CHECK" section.
+
+GENERAL RULES
+1. Use only facts in my notes. Never invent or guess an address, coordinate, date, time, cost, contact, or link. If something is missing, use NULL and add a line to REVIEW.
+2. Never set image_url. Leave that column out.
+3. Escape single quotes by doubling them.
+4. Write times as (timestamp '2027-01-03 10:00' at time zone 'America/New_York'), always in parentheses.
+5. Use typed NULLs: null::text, null::integer, null::timestamptz.
+6. Merge duplicate events (same title and start time).
+7. Never put a person's private email or phone number in contact. Note it in REVIEW and leave contact NULL. An organization's public contact is fine.
+8. Do not copy NOTES lines into the data. Summarize any uncertainty in one short REVIEW line.
+
+EVENTS
+9. status must be exactly on-schedule, waiting for interest, or canceled.
+10. START: write the date and time Eastern. If START says DATE ONLY, TIME TBA, set start_at to that date at 12:00 AM Eastern (timestamp 'YYYY-MM-DD 00:00'), leave end_at NULL, and begin the description with "Start time to be announced." An event with no date at all: skip it and list it in REVIEW. start_at may be NULL only for "waiting for interest" events with no date. Set end_at only if END gives a time. It must not be before start_at.
+11. rrule: only from the REPEATS line, converted to exactly these forms, otherwise NULL:
+    - every day: FREQ=DAILY
+    - every week on Thursday: FREQ=WEEKLY;INTERVAL=1;BYDAY=TH (several days: BYDAY=TU,TH)
+    - every 2 weeks on Tuesday: FREQ=WEEKLY;INTERVAL=2;BYDAY=TU
+    - the third Sunday of each month: FREQ=MONTHLY;BYDAY=3SU (first=1, second=2, third=3, fourth=4, last=-1; any weekday)
+    - the 17th of each month: FREQ=MONTHLY;BYMONTHDAY=17
+    Weekday codes: SU MO TU WE TH FR SA. The event's start must be its first listed occurrence.
+12. cost: FREE becomes 0. A dollar amount becomes that whole number, rounded up. UNKNOWN becomes null::integer. A value over 1000 becomes NULL with a REVIEW line. Suggested-donation events use cost 0 plus a tag like suggested-donation-20.
+13. age: '18+' or '21+' only. ALL AGES or UNKNOWN becomes null::text. If my notes give another rule (for example "ages 12 and up"), put it in the description.
+14. description: start from the DESCRIPTION line. If ORGANIZER is not UNKNOWN, append " Presented by [ORGANIZER]." If COST DETAILS is not NONE, append " Cost details: " followed by it. Keep it under 5000 characters. All notes for attendees belong here.
+15. contact: keep a social handle or link as written, up to 200 characters. UNKNOWN becomes null::text.
+16. sources: the URLs from LINKS as a text array, http or https only, max 10. If there are none, use array[]::text[].
+17. Each performance or session in my notes is its own event, with its own start time.
+
+LOCATION (the addresses column)
+18. The addresses column holds the event's location. Write one JSON object per location, up to 5 (the main one first, then any from ADDITIONAL LOCATIONS):
+    - Normal location: {"text":"Venue Name, 123 Main St, Lancaster, PA 17602"}. Use VENUE and ADDRESS from my notes. If VENUE is UNKNOWN, use just the address.
+    - Add "lat" and "lng" as plain decimal numbers (not strings) to the main location only if COORDINATES gives both. If a latitude is outside 38.1 to 41.9 or a longitude is outside -78.9 to -73.7, leave coordinates out and add a REVIEW line.
+    - If ADDRESS is "DM for address": {"text":"DM for address","dm":"[CONTACT]"} using the CONTACT line. If CONTACT is UNKNOWN, add a REVIEW line.
+    - If ADDRESS is UNKNOWN, or only a partial address (missing the street number or town): use '[]'::jsonb and add a REVIEW line.
+    Never put notes, showtimes, prices, or rules in addresses. Write the value as '[...]'::jsonb.
+
+TAGS
+19. Collect every tag used anywhere in this script, normalize each (lowercase, spaces to hyphens, only a-z 0-9 and hyphens, max 40 characters), remove duplicates, and insert them all in the single tags insert at the top. Every tag in any event_tags statement MUST be in that list. Never use a tag you didn't add there.
+
+SAFETY
+20. The script must be safe to run twice: skip events whose title and start time already exist.
+21. If my notes have more than 20 events, split the output into parts of up to 20 events. Say "-- PART 1 OF N" at the top, then stop and wait for me to say "continue". Each part must run on its own: repeat the tags insert it needs.
+
+REQUIRED SHAPE (follow exactly; repeat the EVENT block for each event; skip the event_tags statement if an event has no tags)
+
+BEGIN TEMPLATE
+-- REVIEW:
+--   (one line per problem)
+
+do $$
+declare
+  admin_id uuid := (select id from profiles where user_id = 'admin');
+  rid uuid;
+begin
+  if admin_id is null then
+    raise exception 'No profile with user_id admin';
+  end if;
+
+  -- TAGS (every tag used below, once)
+  insert into tags (name) values ('irish-culture'), ('traditional-dance'), ('community') on conflict (name) do nothing;
+
+  -- EVENT: Irish Ceili Social
+  insert into events (title, status, description, sources, contact, cost, age, addresses, start_at, end_at, rrule, created_by)
+  select 'Irish Ceili Social', 'on-schedule',
+         'Social Irish dancing with live music; beginners welcome and an optional lesson starts at 6:30 PM. Presented by Example Celtic Group. Cost details: $10 general admission, free for under 12.',
+         array['https://example.com/ceili'], '@examplecelticgroup', 10, null::text,
+         '[{"text":"Example Hall, 123 Main St, Lancaster, PA 17602","lat":40.037900,"lng":-76.305500}]'::jsonb,
+         (timestamp '2027-01-17 18:30' at time zone 'America/New_York'),
+         (timestamp '2027-01-17 21:00' at time zone 'America/New_York'),
+         'FREQ=MONTHLY;BYDAY=3SU', admin_id
+  where not exists (select 1 from events where title = 'Irish Ceili Social'
+        and start_at is not distinct from (timestamp '2027-01-17 18:30' at time zone 'America/New_York'));
+  select id into rid from events where title = 'Irish Ceili Social'
+        and start_at is not distinct from (timestamp '2027-01-17 18:30' at time zone 'America/New_York');
+  insert into event_tags (event_id, tag_id) select rid, id from tags where name in ('irish-culture', 'traditional-dance', 'community') on conflict do nothing;
+end $$;
+
+select count(*) as events from events;
+END TEMPLATE

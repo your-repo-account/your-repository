@@ -18,7 +18,10 @@
     header.innerHTML = `
       <a class="skip" href="#main">Skip to content</a>
       <div class="bar">
-        <a class="brand" href="index.html">lancasterpa<span>.events</span></a>
+        <div class="brand-block">
+          <a class="brand" href="index.html">lancasterpa<span>.events</span></a>
+          <a class="event-scroll-link" href="events.html#city-setup">not in lancaster?</a>
+        </div>
         <form class="header-search" action="search.html" method="get" role="search">
           <label class="sr-only" for="header-query">Search events, hosts, and places</label>
           <input id="header-query" name="q" type="search" placeholder="Search events, hosts, and places">
@@ -34,13 +37,9 @@
       </div>
       <nav class="nav" aria-label="Main">
         <div class="nav-inner">
-          ${link("index.html", "Status", "nav-first")}
-          <div class="nav-main">
-            ${link("events.html", "Events")}
-            ${link("places.html", "Places")}
-            ${link("search.html?types=hosts", "Hosts", "", file === "search.html" && new URLSearchParams(location.search).get("types") === "hosts")}
-          </div>
-          ${link("safety.html", "Safety", "nav-last")}
+          ${link("events.html", "Events")}
+          ${link("online-communities.html", "Online Communities")}
+          ${link("other-events.html", "Event Sources")}
         </div>
       </nav>`;
   }

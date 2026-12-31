@@ -3,8 +3,9 @@
 Community calendar, map, search, and host directory for Lancaster, PA.
 Static site on GitHub Pages + Supabase (free tier) for data and accounts.
 
-- `index.html` Status page (home), `events.html`, `places.html`, `search.html`, `create.html`, `safety.html`, `login.html`
-- The Hosts navigation opens `search.html` with Hosts selected; `hosts.html` redirects there for older links.
+- `index.html` redirects to the Events landing page in `events.html`; `places.html`, `search.html`, `create.html`, `safety.html`, and `login.html` remain available directly.
+- `other-events.html` and `online-communities.html` list additional Lancaster event calendars and community resources.
+- The main navigation links to Events, Online Communities, and Event Sources. Places and Hosts features remain available through their existing pages and search routes.
 - `js/config.js` site settings (Supabase URL + publishable key, Discord and repo links)
 - `database/01_schema.sql` database schema, RLS policies, and API role grants
 - `database/02_permissions.sql` grants needed to repair an existing schema

@@ -14,11 +14,13 @@
   }
 
   const [evRes, exRes] = await Promise.all([
-    sb.from("events").select("*, event_tags(tags(name)), event_hosts(hosts(id,title)), event_places(places(id,title,address,lat,lng))"),
+    sb.from("events").select("*, event_tags(tags(name)), event_places(places(address,lat,lng))"),
     sb.from("event_exceptions").select("*"),
   ]);
   if (evRes.error) {
-    document.getElementById("waiting-list").textContent = evRes.error.message;
+    const status = document.getElementById("calendar-status");
+    status.textContent = evRes.error.message;
+    status.hidden = false;
     return;
   }
   const events = (evRes.data || []).map((ev) => ({
@@ -118,27 +120,25 @@
     }
     if (ev.age) addText(root, "p", `Age: ${ev.age}`);
     const placeAddresses = (ev.event_places || [])
-      .map((x) => x.places && x.places.address)
-      .filter(Boolean);
-    const addresses = ev.addresses || [];
-    if (addresses.length || placeAddresses.length) {
+      .map((x) => x.places)
+      .filter((place) => place && (place.address || (place.lat != null && place.lng != null)))
+      .map((place) => ({ text: place.address, lat: place.lat, lng: place.lng }));
+    const addresses = [...(ev.addresses || []), ...placeAddresses];
+    if (addresses.some((address) => address.text || address.dm || (address.lat != null && address.lng != null))) {
       addText(root, "h3", "Addresses");
-      addresses.forEach((a) => {
-        if (a.text) addText(root, "p", a.text);
-        if (a.dm) addLink(root, "Message for address", /^https?:/.test(a.dm) ? a.dm : null);
+      const shownAddresses = new Set();
+      addresses.forEach((address) => {
+        if (address.text && !shownAddresses.has(address.text)) {
+          addText(root, "p", address.text);
+          shownAddresses.add(address.text);
+        }
+        if (address.dm) addLink(root, "Message for address", /^https?:/.test(address.dm) ? address.dm : null);
+        const lat = Number(address.lat), lng = Number(address.lng);
+        if (address.lat != null && address.lng != null && Number.isFinite(lat) && Number.isFinite(lng)) {
+          addText(root, "p", `Coordinates: ${lat}, ${lng}`);
+          addLink(root, "Directions", `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`);
+        }
       });
-      const shownAddresses = new Set(addresses.map((a) => a.text).filter(Boolean));
-      placeAddresses.forEach((address) => {
-        if (!shownAddresses.has(address)) addText(root, "p", address);
-      });
-    }
-    if ((ev.event_places || []).length) {
-      addText(root, "h3", "Places");
-      ev.event_places.forEach((x) => x.places && addLink(root, x.places.title, Search.href(x.places.title)));
-    }
-    if ((ev.event_hosts || []).length) {
-      addText(root, "h3", "Hosts");
-      ev.event_hosts.forEach((x) => x.hosts && addLink(root, x.hosts.title, Search.href(x.hosts.title)));
     }
     if ((ev.sources || []).length) {
       addText(root, "h3", "Sources");
@@ -215,7 +215,26 @@
     current = events.filter((ev) => Search.matches(ev, terms, ["title", "description", "contact"]));
     cal.refetchEvents();
   }
-  document.getElementById("event-search").addEventListener("input", applyFilter);
+  const searchInput = document.getElementById("event-search");
+  const suggestedFilters = [...document.querySelectorAll("[data-suggested-tag]")];
+  function syncSuggestedFilters() {
+    const value = searchInput.value.trim().toLowerCase();
+    suggestedFilters.forEach((button) => {
+      button.setAttribute("aria-pressed", String(value === `tag:${button.dataset.suggestedTag}`));
+    });
+  }
+  searchInput.addEventListener("input", () => {
+    syncSuggestedFilters();
+    applyFilter();
+  });
+  suggestedFilters.forEach((button) => {
+    button.addEventListener("click", () => {
+      const active = button.getAttribute("aria-pressed") === "true";
+      searchInput.value = active ? "" : `tag:${button.dataset.suggestedTag}`;
+      syncSuggestedFilters();
+      applyFilter();
+    });
+  });
 
   const waiting = document.getElementById("waiting-list");
   events.filter((ev) => !ev.start_at).forEach((ev) => {

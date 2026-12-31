@@ -22,17 +22,96 @@
   <header id="site-header"></header>
 
   <main id="main" class="events-page">
-    <h1>Events</h1>
-    <p class="lede">A calendar of what's happening in Lancaster.</p>
-    <p data-auth-only hidden><a class="btn" href="add-event.html">Add an event</a></p>
-    <div class="search-row">
-      <label class="sr-only" for="event-search">Search events</label>
-      <input id="event-search" type="search" placeholder="Search or tag:jazz">
+    <div class="events-intro">
+      <h1 class="sr-only">Lancaster events calendar</h1>
+      <p class="lede">Calendar for comprehensive view of all events in Lancaster PA, to be filtered for preference.</p>
     </div>
-    <div id="cal" class="calendar"></div>
-    <section id="waiting-section" class="waiting-section">
+    <p data-auth-only hidden><a class="btn" href="add-event.html">Add an event</a></p>
+    <section id="your-design" class="calendar-section">
+      <div class="suggested-searches" role="group" aria-label="Suggested event filters">
+        <span>Suggested searches</span>
+        <button class="btn quiet small" type="button" data-suggested-tag="family-friendly" aria-pressed="false">Family Friendly</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="free" aria-pressed="false">Free</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="music" aria-pressed="false">Music</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="art" aria-pressed="false">Art</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="food" aria-pressed="false">Food</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="dance" aria-pressed="false">Dance</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="theater" aria-pressed="false">Theater</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="outdoors" aria-pressed="false">Outdoors</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="community" aria-pressed="false">Community</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="history" aria-pressed="false">History</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="sports" aria-pressed="false">Sports</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="workshop" aria-pressed="false">Workshop</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="volunteer" aria-pressed="false">Volunteer</button>
+        <button class="btn quiet small" type="button" data-suggested-tag="market" aria-pressed="false">Market</button>
+      </div>
+      <div class="search-row">
+        <label class="sr-only" for="event-search">Search events</label>
+        <input id="event-search" type="search" placeholder="Search or tag:jazz">
+        <span class="search-help-wrap">
+          <button class="search-help" type="button" aria-label="Search help" aria-describedby="search-help-tip" title="Search using words and tags.">?</button>
+          <span id="search-help-tip" class="search-help-tooltip" role="tooltip">Search terms and/or use tags like: Muffin Baking Event tag:baking tag:free</span>
+        </span>
+      </div>
+      <p id="calendar-status" class="status" role="status" hidden></p>
+      <div id="cal" class="calendar"></div>
+    </section>
+    <section id="waiting-section" class="waiting-section" hidden>
       <h2>Waiting for interest (no date yet)</h2>
       <div id="waiting-list"></div>
+    </section>
+    <section class="landing-support">
+      <h2>Safety Tips</h2>
+      <ul class="safety">
+        <li>
+          <h3>Check the sources</h3>
+          <p>Confirm the event, date, and host using the listing's source links. Be extra cautious if a listing has no sources.</p>
+        </li>
+        <li>
+          <h3>Tell someone if you're unsure</h3>
+          <p>Let a friend or family member know where you're going and when you expect to be back.</p>
+        </li>
+        <li>
+          <h3>Meet in public</h3>
+          <p>Choose a public place when meeting a host or group for the first time. Be careful with events that only share a private address.</p>
+        </li>
+        <li>
+          <h3>Watch what you share</h3>
+          <p>Keep your home address, financial details, and other personal information private until you trust the people involved.</p>
+        </li>
+      </ul>
+
+      <h2>Post an event?</h2>
+      <p>Submit event details in the server's <code>#event-posting</code> channel.</p>
+      <p><a class="btn small" data-discord href="#">Join the Discord server</a></p>
+
+      <h2>Set up in my city!</h2>
+      <p>Source code is here: <a data-repo href="#">open the source code</a>.</p>
+      <ol id="city-setup" class="steps">
+        <li>Copy the source repository to your own GitHub account.</li>
+        <li>Create a free project at Supabase.</li>
+        <li>Run <code>database/01_schema.sql</code> in the Supabase SQL Editor.</li>
+        <li>Put your project URL and publishable key in <code>js/config.js</code>.</li>
+        <li>Turn on GitHub Pages for the repository and add your own domain if you have one.</li>
+        <li>Run <code>database/02_permissions.sql</code> if you need to apply the project's read and write grants.</li>
+        <li>Create an administrator profile and use it to manage the site.</li>
+        <li>Optionally run <code>database/03_sample_data.sql</code> after the admin profile exists, then replace sample listings.</li>
+        <li>Set your site's Discord invite and repository URLs in <code>js/config.js</code>.</li>
+        <li>Add a Cloudflare Turnstile site key for your deployed domain.</li>
+        <li>Update the map center and bounds in <code>js/components.js</code> for your city.</li>
+        <li>Update the date and time-zone handling in the event scripts for your location.</li>
+        <li>Choose local tags and add reliable event sources for your area.</li>
+        <li>Check your Supabase row-level security policies and account permissions before launch.</li>
+        <li>Test event creation, reporting, search, and calendar views on desktop and mobile.</li>
+      </ol>
+
+      <section class="your-idea">
+        <div class="your-idea-copy">
+          <h2>THIS WAS <em>YOUR</em> IDEA!</h2>
+          <p>This website is an asset in <strong>YOUR PROJECT</strong>: a universal system you're designing to converge applications, generalize content/use, promote free information, radically include all expressions &amp; needs, and/or literally anything you'd like. Learn more at <a href="https://yourwebsite.now">yourwebsite.now</a>.</p>
+        </div>
+        <img src="assets/logo.png" alt="Project logo">
+      </section>
     </section>
     <dialog id="event-dialog" class="detail-dialog">
       <div id="event-detail"></div>
