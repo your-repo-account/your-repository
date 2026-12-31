@@ -352,7 +352,15 @@ input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--ink)
 .calendar.fc .fc-event * { cursor: pointer; }
 .calendar .past { opacity: .5; }
 .calendar .canceled { text-decoration: line-through; }
+.calendar.fc .fc-list-sticky .fc-list-day > * {
+  z-index: 2;
+  background-color: var(--fc-neutral-bg-color);
+}
+@media (min-width: 760px) {
+  main.events-page { max-width: 78rem; }
+}
 @media (max-width: 759px) {
+  main.events-page { padding-inline: 0.75rem; }
   .calendar.fc { min-width: 0; padding: 0.4rem; }
   .calendar.fc .fc-toolbar {
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
@@ -365,8 +373,8 @@ input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--ink)
   .calendar.fc .fc-toolbar-title { font-size: 1.15rem; text-align: center; }
   .calendar.fc .fc-button { padding: 0.3rem 0.4rem; font-size: 0.75rem; }
   .calendar.fc .fc-view-harness { min-width: 0; }
-  .calendar.fc .fc-daygrid-day-frame { height: 4.25rem; overflow: hidden; }
-  .calendar.fc .fc-daygrid-day-events { max-height: 2.5rem; overflow: hidden; }
+  .calendar.fc .fc-daygrid-day-frame { height: clamp(6rem, 25vw, 7.5rem); overflow: hidden; }
+  .calendar.fc .fc-daygrid-day-events { max-height: 4rem; overflow: hidden; }
   .calendar.fc .fc-daygrid-event {
     overflow: hidden; margin-bottom: 0; padding: 0 1px;
     white-space: nowrap; font-size: 0.72rem; line-height: 1;
